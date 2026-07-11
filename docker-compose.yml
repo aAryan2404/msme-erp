@@ -13,7 +13,7 @@ services:
       POSTGRES_USER: msme_erp
       POSTGRES_PASSWORD: msme_erp
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - msme-erp-postgres-data:/var/lib/postgresql/data
 
