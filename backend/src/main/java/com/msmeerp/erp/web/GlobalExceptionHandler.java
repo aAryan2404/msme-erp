@@ -69,6 +69,15 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "You do not have permission to perform this action", request, Map.of());
     }
 
+    @ExceptionHandler(DomainException.class)
+    public ResponseEntity<ErrorResponse> handleDomainException(
+            DomainException ex, HttpServletRequest request) {
+        log.warn(
+                "Domain rejection for {} {}: {} ({})",
+                request.getMethod(), request.getRequestURI(), ex.getMessage(), ex.getStatus());
+        return build(ex.getStatus(), ex.getMessage(), request, Map.of());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
             DataIntegrityViolationException ex, HttpServletRequest request) {

@@ -18,6 +18,12 @@ dist/
 dist-ssr/
 *.local
 .pnpm-store/
+*.tsbuildinfo
+# tsc-compiled output sitting next to a .ts source file (e.g. running `tsc`
+# directly against vite.config.ts produces these) - source of truth is the
+# .ts file, these are build output that should never be committed.
+vite.config.js
+vite.config.d.ts
 
 # Env / secrets
 .env

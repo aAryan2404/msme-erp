@@ -58,4 +58,10 @@ public class Employee extends TenantAwareEntity {
 
     @Column(nullable = false)
     private String status = "ACTIVE";
+
+    // Nullable - PIN-punch is an opt-in kiosk credential, separate from any
+    // app_user login password. Hashed the same way as app_user.passwordHash
+    // (see PinPunchService), never stored or logged in plaintext.
+    @Column(name = "pin_hash")
+    private String pinHash;
 }
