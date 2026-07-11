@@ -1,0 +1,18 @@
+# Testcontainers overrides spring.datasource.* at runtime via
+# @DynamicPropertySource in each integration test - the values here are just
+# safe placeholders so the context doesn't fail to parse if a test forgets to.
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    # Fixed test-only secret - this file shadows (not merges with) main's
+    # application.yml on the test classpath, so app.jwt.secret needs its
+    # own value here or context loading fails wherever JwtService is wired.
+    secret: dGVzdC1vbmx5LXNlY3JldC1kby1ub3QtdXNlLWluLXByb2QtZW52aXJvbm1lbnRzLXRlc3Q=
+    access-token-ttl-minutes: 480

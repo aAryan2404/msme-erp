@@ -1,0 +1,48 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: msme-erp-backend
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:msme_erp}
+    username: ${DB_USER:msme_erp}
+    password: ${DB_PASSWORD:msme_erp}
+
+  jpa:
+    # Flyway owns the schema. Hibernate is only allowed to VALIDATE that the
+    # entities match what Flyway already created - never to auto-generate DDL.
+    # This keeps "what the schema looks like" in one auditable place (the
+    # migration files), not scattered across whatever Hibernate infers.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    # Dev-only default (base64, 384-bit) so the app boots without extra
+    # setup locally. JWT_SECRET MUST be overridden with a securely
+    # generated value (e.g. `openssl rand -base64 48`) in every real
+    # deployment - anyone holding this default could forge tokens for any
+    # tenant.
+    secret: ${JWT_SECRET:a3Yh+AmIxr41hsDmemAB+WOodg8tdhkJMKv8MUIIrEUgfwt84A/sa80w2BESr0A8}
+    access-token-ttl-minutes: ${JWT_ACCESS_TOKEN_TTL_MINUTES:480}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+
+logging:
+  level:
+    # DEBUG by default while the codebase is young - includes JwtService's
+    # token-issued log lines and per-request auth debug output. Override
+    # with LOGGING_LEVEL_COM_MSMEERP_ERP=INFO (or WARN) once that gets noisy.
+    com.msmeerp.erp: ${LOGGING_LEVEL_COM_MSMEERP_ERP:DEBUG}

@@ -1,0 +1,21 @@
+# Local dev database only - not used in CI (CI/tests use Testcontainers,
+# which starts its own throwaway Postgres per test run).
+#
+# Works with Rancher Desktop as long as the "dockerd (moby)" container
+# engine is selected in Rancher Desktop's preferences, not "containerd".
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: msme-erp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: msme_erp
+      POSTGRES_USER: msme_erp
+      POSTGRES_PASSWORD: msme_erp
+    ports:
+      - "5432:5432"
+    volumes:
+      - msme-erp-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  msme-erp-postgres-data:

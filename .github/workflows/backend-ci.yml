@@ -1,0 +1,83 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+# Cancel a still-running run for the same branch/PR once a newer commit
+# lands - avoids burning CI minutes on a build that's already obsolete.
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: this workflow only ever reads the repo and writes
+# artifacts/job summaries, never pushes, comments, or touches other repos.
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build, test, coverage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # mvn verify compiles, runs the full test suite (unit + Testcontainers
+      # integration tests - Docker is preinstalled and running on
+      # GitHub-hosted ubuntu runners, so Testcontainers works with no extra
+      # setup), and enforces the JaCoCo instruction-coverage floor
+      # (pom.xml's jacoco.instruction.minimum) at the verify phase.
+      - name: Build and verify (mvn verify)
+        run: mvn -B verify
+
+      - name: Summarize coverage
+        if: always()
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            awk -F',' 'NR>1 { missed+=$4; covered+=$5 } END {
+              total = missed + covered;
+              pct = total > 0 ? (covered / total) * 100 : 0;
+              printf "### Backend instruction coverage\n\n%.1f%% covered (%d/%d instructions)\n", pct, covered, total;
+            }' "$CSV" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Backend instruction coverage\n\njacoco.csv not found - build likely failed before the report step." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload surefire test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: backend/target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: backend/target/site/jacoco/
+          retention-days: 14
+          if-no-files-found: ignore

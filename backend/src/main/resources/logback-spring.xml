@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml" />
+
+    <!--
+        [requestId, tenantId, userId] comes from MDC - requestId is set by
+        RequestIdFilter for every request, tenantId/userId are added by
+        JwtAuthenticationFilter once a token is verified. Missing entries
+        just render as an empty pair of dashes rather than blank, so the
+        column stays visually aligned whether or not the request was
+        authenticated (e.g. the /api/auth/login call itself has no
+        tenantId/userId yet).
+    -->
+    <property name="CONSOLE_LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) [%thread] req=%X{requestId:--} tenant=%X{tenantId:--} user=%X{userId:--} %cyan(%logger{36}) - %msg%n%wEx" />
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Per-logger levels are owned by application.yml's logging.level.*
+         (Spring Boot applies those on top of this file), not hardcoded
+         here - that keeps one place to tune verbosity per environment. -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+    </root>
+</configuration>
