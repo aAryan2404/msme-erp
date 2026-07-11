@@ -1,0 +1,14 @@
+{
+  "name": "@msme-erp/api-client",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Typed API client for the backend, generated from its OpenAPI spec (springdoc-openapi, served at /docs). Placeholder until real backend endpoints exist to generate against.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "generate": "echo 'Wire this up once the backend has real REST endpoints: openapi-typescript http://localhost:8080/v3/api-docs -o src/generated.ts' && exit 1"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0"
+  }
+}

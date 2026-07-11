@@ -1,0 +1,25 @@
+{
+  "name": "kiosk",
+  "private": true,
+  "version": "0.0.0",
+  "description": "MSME ERP shop-floor kiosk PWA - attendance punch (biometric bridge / QR scan / PIN+photo). Deliberately minimal dependencies: targets low-end Android tablets, must boot fast and stay responsive. Do not add a component library here - see apps/admin for the data-dense dashboard.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}
