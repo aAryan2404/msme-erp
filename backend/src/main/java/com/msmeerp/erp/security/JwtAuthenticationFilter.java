@@ -12,8 +12,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
-import org.springframework.core.Ordered;
-import org.springframework.core.annotation.Order;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,10 +32,17 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * this request is attributable to a tenant and user without having to
  * pass them through every method signature - see logback-spring.xml for
  * the pattern that renders them.
+ *
+ * No @Order here deliberately - this filter's position is controlled
+ * entirely by SecurityConfig's addFilterBefore(jwtAuthenticationFilter,
+ * UsernamePasswordAuthenticationFilter.class), and its automatic
+ * registration as a second, independent servlet-container filter is
+ * explicitly disabled there (see disableAutomaticJwtFilterRegistration) -
+ * an @Order here would be dead code implying a mechanism that no longer
+ * applies.
  */
 @Slf4j
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE + 1)
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

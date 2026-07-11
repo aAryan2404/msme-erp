@@ -354,7 +354,16 @@ public class AttendanceService {
      * left unmentioned.
      */
     private LocalDate resolveWorkDate(OffsetDateTime capturedAt) {
-        return capturedAt.toLocalDate();
+        // Explicit UTC conversion, not a plain .toLocalDate() - see
+        // MissingPunchOutJob's identical conversion for why: an
+        // OffsetDateTime's own embedded offset is not stable across a
+        // Postgres timestamptz round-trip, so a plain .toLocalDate() here
+        // (using whatever offset capturedAt happened to arrive with, e.g.
+        // a kiosk's local IST offset) could disagree with what
+        // MissingPunchOutJob computes later for the exact same punch after
+        // it's been reloaded from the DB. Both call sites must resolve to
+        // the same calendar date for the same instant.
+        return capturedAt.toInstant().atOffset(java.time.ZoneOffset.UTC).toLocalDate();
     }
 
     private Employee requireEmployee(UUID employeeId) {

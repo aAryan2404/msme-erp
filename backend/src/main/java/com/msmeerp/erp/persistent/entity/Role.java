@@ -28,7 +28,15 @@ public class Role extends TenantAwareCreatedOnlyEntity {
 
     private String description;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    // EAGER, deliberately: a role's permission set is small and is needed
+    // essentially every time a role is loaded at all (RBAC checks always
+    // need "what can this role do", never just the role's name). LAZY here
+    // would throw LazyInitializationException the moment calling code
+    // reads getPermissions() after the repository call that loaded the
+    // Role returns, since each Spring Data repository call now runs in its
+    // own short transaction (see TenantFilterAspect) rather than one
+    // spanning a whole request.
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "role_permission",
             joinColumns = @JoinColumn(name = "role_id"),

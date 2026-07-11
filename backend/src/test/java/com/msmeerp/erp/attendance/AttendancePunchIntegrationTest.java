@@ -117,7 +117,12 @@ class AttendancePunchIntegrationTest extends AbstractIntegrationTest {
                 attendanceExceptionRepository.findByEmployeeIdAndStatus(
                         employee.getId(), AttendanceExceptionStatus.OPEN);
         assertThat(openExceptions).hasSize(1);
-        assertThat(openExceptions.get(0).getWorkDate()).isEqualTo(capturedAt.toLocalDate());
+        // UTC, not capturedAt.toLocalDate() - matches the deterministic
+        // UTC conversion MissingPunchOutJob now uses precisely because a
+        // plain .toLocalDate() is not stable across the Postgres
+        // timestamptz round-trip this punch just went through.
+        assertThat(openExceptions.get(0).getWorkDate())
+                .isEqualTo(capturedAt.toInstant().atOffset(java.time.ZoneOffset.UTC).toLocalDate());
 
         assertThatThrownBy(
                         () ->

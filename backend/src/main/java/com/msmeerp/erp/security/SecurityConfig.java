@@ -1,6 +1,7 @@
 package com.msmeerp.erp.security;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,5 +59,29 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    /**
+     * JwtAuthenticationFilter is @Component (so it's injectable here) AND a
+     * Filter, which makes Spring Boot auto-register it a SECOND time as a
+     * plain servlet-container filter, completely outside this
+     * SecurityFilterChain - running once via that automatic registration,
+     * then again via addFilterBefore above. The first (outer, generic) run
+     * authenticates and populates SecurityContextHolder, but Spring
+     * Security's own internal context handling resets the context the
+     * moment the request enters FilterChainProxy, and depending on
+     * ordering that reset can land after the outer run's authentication
+     * and before the real work happens - net result: a request with a
+     * genuinely valid token gets treated as unauthenticated
+     * (AuthControllerIntegrationTest.me_withAValidToken... caught this).
+     * Disabling the automatic registration below is the standard fix so
+     * this filter runs exactly once, exactly where addFilterBefore puts it.
+     */
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> disableAutomaticJwtFilterRegistration(
+            JwtAuthenticationFilter filter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 }

@@ -6,7 +6,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,6 +20,10 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
  * BaseEntity rather than making updated_at optional there, so a schema
  * mismatch (declaring a column the table doesn't have) fails loudly at
  * entity-design time instead of at Hibernate validate-on-startup time.
+ *
+ * createdAt is Instant, not OffsetDateTime - see BaseEntity's javadoc for
+ * why (Spring Data's auditing DateTimeProvider can't populate OffsetDateTime
+ * and throws at first save).
  */
 @Getter
 @Setter
@@ -33,5 +37,5 @@ public abstract class CreatedOnlyEntity {
 
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
-    private OffsetDateTime createdAt;
+    private Instant createdAt;
 }

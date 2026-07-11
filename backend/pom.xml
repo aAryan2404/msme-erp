@@ -127,7 +127,17 @@
 			<dependency>
 				<groupId>org.testcontainers</groupId>
 				<artifactId>testcontainers-bom</artifactId>
-				<version>1.20.4</version>
+				<!-- 1.20.4 could not talk to a modern Docker Engine: its bundled
+				     docker-java client tried an old, hardcoded API version during
+				     negotiation that current dockerd rejects outright ("client
+				     version 1.32 is too old. Minimum supported API version is
+				     1.40"). Testcontainers 2.x fixes this but renames some module
+				     coordinates (org.testcontainers:junit-jupiter/postgresql lost
+				     their BOM-managed versions) - too big a migration just for this.
+				     1.21.4 is the last 1.x patch release and keeps the same
+				     coordinates while (per testing) actually negotiating correctly
+				     against a modern dockerd. -->
+				<version>1.21.4</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

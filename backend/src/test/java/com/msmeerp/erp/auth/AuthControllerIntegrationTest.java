@@ -69,10 +69,21 @@ class AuthControllerIntegrationTest extends AbstractIntegrationTest {
         user.setStatus("ACTIVE");
         appUserRepository.save(user);
 
-        Permission permission = new Permission();
-        permission.setCode("HR.ATTENDANCE.VIEW");
-        permission.setModule("HR");
-        permissionRepository.save(permission);
+        // permission.code is a global catalog value (system-wide, not
+        // per-tenant), so it must be looked up rather than blindly
+        // re-inserted - every @Test method in this class re-runs this
+        // @BeforeEach against the same shared Testcontainers database with
+        // no rollback between tests, and a second insert of the same code
+        // violates permission_code_key.
+        Permission permission = permissionRepository
+                .findByCode("HR.ATTENDANCE.VIEW")
+                .orElseGet(
+                        () -> {
+                            Permission p = new Permission();
+                            p.setCode("HR.ATTENDANCE.VIEW");
+                            p.setModule("HR");
+                            return permissionRepository.save(p);
+                        });
 
         Role role = new Role();
         role.setTenantId(tenant.getId());

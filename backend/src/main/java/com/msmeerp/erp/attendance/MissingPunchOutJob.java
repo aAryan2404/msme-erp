@@ -58,7 +58,20 @@ public class MissingPunchOutJob {
 
         int created = 0;
         for (AttendancePunch punch : dangling) {
-            LocalDate workDate = punch.getCapturedAt().toLocalDate();
+            // .toLocalDate() alone is not safe here: an OffsetDateTime's
+            // offset is whatever it happens to carry, and Postgres'
+            // timestamptz normalizes the offset on read-back (observed:
+            // UTC) regardless of what offset was used on insert - the same
+            // instant can report a different calendar date depending on
+            // whether this AttendancePunch is a fresh in-memory object or
+            // one just loaded from the DB. Converting through Instant/UTC
+            // explicitly makes this deterministic. This is still the
+            // simple, not-yet-shift-timezone-aware placeholder noted
+            // elsewhere (proper plant/shift-local date anchoring is a
+            // follow-up once ShiftAssignment is wired into the punch flow)
+            // - it's fixed to be consistent, not yet fixed to be
+            // plant-timezone-correct.
+            LocalDate workDate = punch.getCapturedAt().toInstant().atOffset(java.time.ZoneOffset.UTC).toLocalDate();
             UUID employeeId = punch.getEmployee().getId();
             if (attendanceExceptionRepository.existsByEmployeeIdAndWorkDateAndStatus(
                     employeeId, workDate, AttendanceExceptionStatus.OPEN)) {
